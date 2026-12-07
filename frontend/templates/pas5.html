@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block titlu %}Algoritm · Generator de orar{% endblock %}
+{% block continut %}
+<h1>Alege algoritmul</h1>
+<p class="intro">
+  Ai {{ stare.n_prof }} profesori, {{ stare.n_clase }} clase, {{ stare.n_sali }} săli și {{ stare.n_obiecte }} obiecte,
+  în total {{ rez.ore }} ore de programat. Săptămâna are {{ rez.intervale }} intervale, deci sălile oferă {{ rez.locuri }} locuri.
+</p>
+
+<form method="post" class="fisa" data-asteapta="Se generează orarul…">
+  <fieldset class="algoritmi">
+    <legend>Cum să fie făcut orarul</legend>
+    {% for a in algoritmi %}
+      <label class="algoritm">
+        <input type="radio" name="algoritm" value="{{ a.cod }}" {% if stare.algoritm == a.cod %}checked{% endif %} required>
+        <span class="continut">
+          <span class="titlu">{{ a.nume }}</span>
+          <span class="descriere">{{ a.descriere }}</span>
+        </span>
+      </label>
+    {% endfor %}
+  </fieldset>
+
+  <details class="avansat" {% if erori and stare.algoritm == 'genetic' %}open{% endif %}>
+    <summary>Setări pentru algoritmul genetic</summary>
+    <div class="grila-campuri trei">
+      <label class="camp">Mărimea populației
+        <input type="number" name="populatie" min="10" max="500" value="{{ stare.avansat.populatie }}">
+      </label>
+      <label class="camp">Număr maxim de generații
+        <input type="number" name="generatii" min="10" max="1000" value="{{ stare.avansat.generatii }}">
+      </label>
+      <label class="camp">Rata de mutație (%)
+        <input type="number" name="mutatie" min="1" max="100" value="{{ stare.avansat.mutatie }}">
+      </label>
+    </div>
+  </details>
+
+  <div class="actiuni">
+    <a class="secundar buton" href="{{ url_for('pas', n=4) }}">Înapoi</a>
+    <button type="submit" class="principal">Generează orarul</button>
+  </div>
+</form>
+{% endblock %}

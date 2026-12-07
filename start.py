@@ -1,17 +1,21 @@
-"""Porneste serverul API cu un singur click (butonul Run din VS Code).
-Deschide singur browserul la pagina cu documentatia API."""
+"""Porneste aplicatia (formular + generator de orar) cu un singur click.
+Deschide singur browserul la pagina de start. Oprire: Ctrl+C in terminal."""
 import threading
 import time
 import webbrowser
 
-import uvicorn
+from frontend.app import app
+
+ADRESA = "127.0.0.1"
+PORT = 5050  # nu folosim 5000, pe macOS e ocupat de AirPlay
 
 
 def deschide_browser():
-    time.sleep(1.5)
-    webbrowser.open("http://127.0.0.1:8000/docs")
+    time.sleep(1.2)
+    webbrowser.open(f"http://{ADRESA}:{PORT}/")
 
 
 if __name__ == "__main__":
+    print(f"Aplicatia ruleaza la http://{ADRESA}:{PORT}/  (Ctrl+C pentru oprire)")
     threading.Thread(target=deschide_browser, daemon=True).start()
-    uvicorn.run("api:app", host="127.0.0.1", port=8000)
+    app.run(host=ADRESA, port=PORT, debug=False)

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titlu %}Generator de orar{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='stil.css') }}">
+</head>
+<body>
+  <header class="antet">
+    <div class="antet-in">
+      <a class="marca" href="{{ url_for('index') }}">Generator de orar</a>
+      <form method="post" action="{{ url_for('reset') }}"
+            onsubmit="return confirm('Ștergi toate datele introduse și începi de la zero?')">
+        <button type="submit" class="legatura">Începe de la zero</button>
+      </form>
+    </div>
+  </header>
+
+  <nav class="pasi" aria-label="Pașii aplicației">
+    <ol>
+      {% for n, nume in pasi %}
+        {% set gata = (n <= stare.pas_ok) if n < 6 else (stare.rezultat is not none) %}
+        {% set deschis = (n <= stare.pas_ok + 1) if n < 6 else (stare.rezultat is not none) %}
+        {% set tinta = url_for('rezultat') if n == 6 else url_for('pas', n=n) %}
+        <li class="{{ 'curent' if n == pas_curent }} {{ 'gata' if gata }}">
+          {% if deschis and n != pas_curent %}
+            <a href="{{ tinta }}"><span class="nr">{{ '✓' if gata else n }}</span><span class="nume">{{ nume }}</span></a>
+          {% else %}
+            <span class="fara-link" {% if n == pas_curent %}aria-current="step"{% endif %}><span class="nr">{{ '✓' if gata and n != pas_curent else n }}</span><span class="nume">{{ nume }}</span></span>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ol>
+  </nav>
+
+  <main class="{% block clasa_main %}coloana{% endblock %}">
+    {% with mesaje = get_flashed_messages() %}
+      {% for m in mesaje %}<p class="mesaj info" role="status">{{ m }}</p>{% endfor %}
+    {% endwith %}
+
+    {% if erori %}
+      <div class="mesaj eroare" role="alert">
+        <strong>{{ 'Nu am putut merge mai departe:' if erori|length == 1 else 'Nu am putut merge mai departe. Corectează:' }}</strong>
+        {% if erori|length == 1 %}
+          <p>{{ erori[0] }}</p>
+        {% else %}
+          <ul>{% for e in erori %}<li>{{ e }}</li>{% endfor %}</ul>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    {% block continut %}{% endblock %}
+  </main>
+
+  <script>
+    // La generare, butonul arata ca ceva se intampla (greedy e rapid, geneticul poate dura cateva secunde)
+    document.querySelectorAll('form[data-asteapta]').forEach(function (f) {
+      f.addEventListener('submit', function () {
+        var b = f.querySelector('button[type=submit]');
+        if (b) { b.disabled = true; b.textContent = f.dataset.asteapta; }
+        f.classList.add('se-genereaza');
+      });
+    });
+
+    // Numarul de ore bifate se actualizeaza pe masura ce utilizatorul bifeaza
+    document.querySelectorAll('details.preferinte').forEach(function (d) {
+      var numar = d.querySelector('.numar');
+      d.addEventListener('change', function () {
+        var n = d.querySelectorAll('input:checked').length;
+        numar.textContent = n ? n + ' bifate' : 'oricând';
+      });
+    });
+  </script>
+</body>
+</html>

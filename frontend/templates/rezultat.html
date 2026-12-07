@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block titlu %}Orarul generat · Generator de orar{% endblock %}
+{% block clasa_main %}lat{% endblock %}
+{% block continut %}
+<h1>Orarul generat</h1>
+
+{% if r.conflicte_dure == 0 %}
+  <p class="mesaj ok" role="status"><strong>Orar valid.</strong> Nicio suprapunere de profesori, clase sau săli, iar toate clasele încap în sălile alese.</p>
+{% else %}
+  <div class="mesaj avertisment" role="status">
+    <strong>Orarul are {{ r.conflicte_dure }} {{ 'conflict' if r.conflicte_dure == 1 else 'conflicte' }}.</strong>
+    Încearcă alt algoritm, adaugă o sală sau redu orele unui profesor sau ale unei clase.
+    {% if r.conflicte %}
+      <ul>
+        {% for c in r.conflicte[:12] %}<li>{{ c }}</li>{% endfor %}
+      </ul>
+      {% if r.conflicte|length > 12 %}<p>…și încă {{ r.conflicte|length - 12 }}.</p>{% endif %}
+    {% endif %}
+  </div>
+{% endif %}
+
+<dl class="statistici">
+  <div><dt>Algoritm</dt><dd>{{ nume_algoritm[r.algoritm] }}</dd></div>
+  <div><dt>Conflicte dure</dt><dd>{{ r.conflicte_dure }}</dd></div>
+  <div><dt>Penalizări moi</dt><dd>{{ r.penalizari_moi }}</dd></div>
+  <div><dt>Fitness (maxim 10000)</dt><dd>{{ r.fitness }}</dd></div>
+  <div><dt>Timp de execuție</dt><dd>{{ r.timp_executie }} s</dd></div>
+</dl>
+<p class="nota">Penalizările moi arată cât de departe e orarul de preferințele profesorilor și de ferestrele libere ale claselor. Cu cât sunt mai puține, cu atât orarul e mai bun.</p>
+
+<div class="bara-vedere">
+  <div class="segmente" role="group" aria-label="Cum vrei să vezi orarul">
+    <a href="{{ url_for('rezultat', mod='clasa') }}" class="{{ 'activ' if mod == 'clasa' }}" {% if mod == 'clasa' %}aria-current="true"{% endif %}>Pe clase</a>
+    <a href="{{ url_for('rezultat', mod='profesor') }}" class="{{ 'activ' if mod == 'profesor' }}" {% if mod == 'profesor' %}aria-current="true"{% endif %}>Pe profesori</a>
+    <a href="{{ url_for('rezultat', mod='lista') }}" class="{{ 'activ' if mod == 'lista' }}" {% if mod == 'lista' %}aria-current="true"{% endif %}>Listă completă</a>
+  </div>
+  <a class="secundar buton" href="{{ url_for('rezultat_csv') }}">Descarcă CSV</a>
+</div>
+
+{% if mod != 'lista' %}
+  <div class="elemente" role="group" aria-label="{{ 'Alege clasa' if mod == 'clasa' else 'Alege profesorul' }}">
+    {% for e in elemente %}
+      <a href="{{ url_for('rezultat', mod=mod, elem=e) }}" class="{{ 'activ' if e == ales }}" {% if e == ales %}aria-current="true"{% endif %}>{{ e }}</a>
+    {% endfor %}
+  </div>
+
+  <div class="derulare">
+    <table class="orar">
+      <caption>{{ 'Clasa' if mod == 'clasa' else 'Profesor:' }} {{ ales }}</caption>
+      <thead>
+        <tr><th scope="col" class="col-ora">Ora</th>{% for z in r.zile %}<th scope="col">{{ z|zi }}</th>{% endfor %}</tr>
+      </thead>
+      <tbody>
+        {% for ora in range(1, r.ore_pe_zi + 1) %}
+          <tr>
+            <th scope="row" class="col-ora">{{ ora }}</th>
+            {% for z in r.zile %}
+              {% set celule = tabel.get((z, ora), []) %}
+              <td class="{{ 'conflict' if celule|length > 1 }}">
+                {% for c in celule %}
+                  <div class="ora" style="--h: {{ c.disciplina|culoare }}">
+                    <strong>{{ c.disciplina }}</strong>
+                    {% if mod == 'clasa' %}
+                      <span>{{ c.profesor }}</span>
+                    {% else %}
+                      <span>Clasa {{ c.clasa }}</span>
+                    {% endif %}
+                    <span>{{ c.sala }}</span>
+                  </div>
+                {% endfor %}
+              </td>
+            {% endfor %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="derulare">
+    <table class="lista">
+      <thead>
+        <tr><th scope="col">Zi</th><th scope="col">Ora</th><th scope="col">Clasa</th><th scope="col">Disciplina</th><th scope="col">Profesor</th><th scope="col">Sala</th></tr>
+      </thead>
+      <tbody>
+        {% for c in lista %}
+          <tr>
+            <td>{{ c.zi|zi }}</td><td>{{ c.ora }}</td><td>{{ c.clasa }}</td>
+            <td>{{ c.disciplina }}</td><td>{{ c.profesor }}</td><td>{{ c.sala }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endif %}
+
+{% if istoric|length > 1 %}
+  <h2>Algoritmii rulați pe aceste date</h2>
+  <div class="derulare">
+    <table class="lista comparatie">
+      <thead>
+        <tr><th scope="col">Algoritm</th><th scope="col">Conflicte dure</th><th scope="col">Penalizări moi</th><th scope="col">Fitness</th><th scope="col">Timp (s)</th></tr>
+      </thead>
+      <tbody>
+        {% for x in istoric %}
+          <tr class="{{ 'curent' if x.algoritm == r.algoritm }}">
+            <td>{{ nume_algoritm[x.algoritm] }}</td><td>{{ x.conflicte_dure }}</td>
+            <td>{{ x.penalizari_moi }}</td><td>{{ x.fitness }}</td><td>{{ x.timp_executie }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endif %}
+
+<div class="actiuni">
+  <a class="secundar buton" href="{{ url_for('pas', n=1) }}">Modifică datele</a>
+  <a class="principal buton" href="{{ url_for('pas', n=5) }}">Încearcă alt algoritm</a>
+</div>
+{% endblock %}

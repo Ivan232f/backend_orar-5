@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block titlu %}Profesori · Generator de orar{% endblock %}
+{% block continut %}
+<h1>Profesorii</h1>
+<p class="intro">Scrie numele celor {{ stare.n_prof }} profesori. Dacă un profesor preferă anumite ore, le poți bifa; sunt doar preferințe, orarul rămâne valid și fără ele.</p>
+
+<form method="post" class="fisa">
+  {% for p in stare.profesori %}
+    {% set i = loop.index0 %}
+    <div class="rand-profesor">
+      <label class="camp">Profesor {{ loop.index }}
+        <input type="text" name="nume_{{ i }}" value="{{ p.nume }}" maxlength="40" placeholder="ex. Prof. Popescu" required>
+      </label>
+      <details class="preferinte">
+        <summary>Ore preferate <span class="numar">{{ (p.pref|length ~ ' bifate') if p.pref else 'oricând' }}</span></summary>
+        <p class="ajutor">Bifează orele în care preferă să predea. Dacă nu bifezi nimic, poate preda oricând.</p>
+        <div class="derulare">
+          <table class="grila-pref">
+            <thead>
+              <tr><th></th>{% for z in stare.zile %}<th scope="col">{{ z|zi }}</th>{% endfor %}</tr>
+            </thead>
+            <tbody>
+              {% for ora in range(1, stare.ore_pe_zi + 1) %}
+                <tr>
+                  <th scope="row">Ora {{ ora }}</th>
+                  {% for z in stare.zile %}
+                    {% set cheie = z ~ '|' ~ ora %}
+                    <td>
+                      <label class="celula">
+                        <input type="checkbox" name="pref_{{ i }}" value="{{ cheie }}"
+                               aria-label="{{ z|zi }}, ora {{ ora }}" {% if cheie in p.pref %}checked{% endif %}>
+                        <span>{{ ora }}</span>
+                      </label>
+                    </td>
+                  {% endfor %}
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  {% endfor %}
+
+  <div class="actiuni">
+    <a class="secundar buton" href="{{ url_for('pas', n=1) }}">Înapoi</a>
+    <button type="submit" class="principal">Continuă la clase și săli</button>
+  </div>
+</form>
+{% endblock %}

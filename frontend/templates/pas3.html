@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block titlu %}Clase și săli · Generator de orar{% endblock %}
+{% block continut %}
+<h1>Clase și săli</h1>
+<p class="intro">Numărul de elevi și capacitatea sălii contează: o clasă nu poate fi programată într-o sală prea mică.</p>
+
+<form method="post" class="fisa">
+  <fieldset>
+    <legend>Clasele ({{ stare.n_clase }})</legend>
+    {% for c in stare.clase %}
+      <div class="rand-doua">
+        <label class="camp">Clasa {{ loop.index }}
+          <input type="text" name="clasa_nume_{{ loop.index0 }}" value="{{ c.denumire }}" maxlength="20" placeholder="ex. X-A" required>
+        </label>
+        <label class="camp">Număr de elevi
+          <input type="number" name="clasa_elevi_{{ loop.index0 }}" value="{{ c.numar_elevi }}" min="1" max="100" placeholder="26" required>
+        </label>
+      </div>
+    {% endfor %}
+  </fieldset>
+
+  <fieldset>
+    <legend>Sălile ({{ stare.n_sali }})</legend>
+    {% for s in stare.sali %}
+      <div class="rand-doua">
+        <label class="camp">Sala {{ loop.index }}
+          <input type="text" name="sala_nume_{{ loop.index0 }}" value="{{ s.denumire }}" maxlength="30" placeholder="ex. Sala 101" required>
+        </label>
+        <label class="camp">Capacitate (locuri)
+          <input type="number" name="sala_cap_{{ loop.index0 }}" value="{{ s.capacitate }}" min="1" max="500" placeholder="30" required>
+        </label>
+      </div>
+    {% endfor %}
+  </fieldset>
+
+  <div class="actiuni">
+    <a class="secundar buton" href="{{ url_for('pas', n=2) }}">Înapoi</a>
+    <button type="submit" class="principal">Continuă la obiecte</button>
+  </div>
+</form>
+{% endblock %}

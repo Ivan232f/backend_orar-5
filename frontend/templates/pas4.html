@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block titlu %}Obiecte · Generator de orar{% endblock %}
+{% block continut %}
+<h1>Obiectele</h1>
+<p class="intro">Pentru fiecare dintre cele {{ stare.n_obiecte }} obiecte alege profesorul, clasa și câte ore pe săptămână are. Aceeași disciplină la două clase se scrie pe două rânduri.</p>
+
+<form method="post" class="fisa">
+  <div class="derulare">
+    <table class="tabel-obiecte">
+      <thead>
+        <tr><th scope="col">Obiect</th><th scope="col">Profesor</th><th scope="col">Clasa</th><th scope="col">Ore pe săptămână</th></tr>
+      </thead>
+      <tbody>
+        {% for o in stare.obiecte %}
+          {% set i = loop.index0 %}
+          <tr>
+            <td data-eticheta="Obiect {{ loop.index }}">
+              <input type="text" name="obiect_nume_{{ i }}" value="{{ o.denumire }}" maxlength="40" placeholder="ex. Matematica" aria-label="Obiectul {{ loop.index }}, denumire" required>
+            </td>
+            <td data-eticheta="Profesor">
+              <select name="obiect_prof_{{ i }}" aria-label="Obiectul {{ loop.index }}, profesor" required>
+                <option value="">Alege…</option>
+                {% for p in stare.profesori %}
+                  <option value="{{ loop.index }}" {% if o.prof|string == loop.index|string %}selected{% endif %}>{{ p.nume }}</option>
+                {% endfor %}
+              </select>
+            </td>
+            <td data-eticheta="Clasa">
+              <select name="obiect_clasa_{{ i }}" aria-label="Obiectul {{ loop.index }}, clasa" required>
+                <option value="">Alege…</option>
+                {% for c in stare.clase %}
+                  <option value="{{ loop.index }}" {% if o.clasa|string == loop.index|string %}selected{% endif %}>{{ c.denumire }}</option>
+                {% endfor %}
+              </select>
+            </td>
+            <td data-eticheta="Ore pe săptămână">
+              <input type="number" name="obiect_ore_{{ i }}" value="{{ o.ore }}" min="1" max="{{ stare.zile|length * stare.ore_pe_zi }}" placeholder="3" aria-label="Obiectul {{ loop.index }}, ore pe săptămână" required>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="actiuni">
+    <a class="secundar buton" href="{{ url_for('pas', n=3) }}">Înapoi</a>
+    <button type="submit" class="principal">Continuă la algoritm</button>
+  </div>
+</form>
+{% endblock %}

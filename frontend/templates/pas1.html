@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block titlu %}Date generale · Generator de orar{% endblock %}
+{% block continut %}
+<h1>Date generale</h1>
+<p class="intro">Spune câți profesori, clase, săli și obiecte are școala și cum arată o săptămână. La pașii următori scrii pe rând fiecare nume.</p>
+
+<form method="post" class="fisa">
+  <fieldset>
+    <legend>Săptămâna de școală</legend>
+    <div class="zile">
+      {% for z in zile_posibile %}
+        <label class="eticheta-zi">
+          <input type="checkbox" name="zile" value="{{ z }}" {% if z in v.zile %}checked{% endif %}>
+          <span>{{ z|zi }}</span>
+        </label>
+      {% endfor %}
+    </div>
+    <label class="camp scurt">Ore pe zi
+      <input type="number" name="ore_pe_zi" min="1" max="12" value="{{ v.ore_pe_zi }}" required>
+    </label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Câte de fiecare</legend>
+    <div class="grila-campuri">
+      <label class="camp">Număr de profesori
+        <input type="number" name="n_prof" min="1" max="50" value="{{ v.n_prof }}" required>
+      </label>
+      <label class="camp">Număr de clase
+        <input type="number" name="n_clase" min="1" max="30" value="{{ v.n_clase }}" required>
+      </label>
+      <label class="camp">Număr de săli
+        <input type="number" name="n_sali" min="1" max="30" value="{{ v.n_sali }}" required>
+      </label>
+      <label class="camp">Număr de obiecte
+        <input type="number" name="n_obiecte" min="1" max="100" value="{{ v.n_obiecte }}" required>
+        <small>Un obiect este o disciplină predată de un profesor unei clase, de exemplu Matematica la clasa X-A.</small>
+      </label>
+    </div>
+  </fieldset>
+
+  <div class="actiuni">
+    <button type="submit" class="principal">Continuă la profesori</button>
+  </div>
+</form>
+
+<form method="post" action="{{ url_for('exemplu') }}" class="exemplu">
+  <p>Vrei să vezi cum funcționează fără să scrii nimic?</p>
+  <button type="submit" class="secundar">Încarcă datele de exemplu</button>
+</form>
+{% endblock %}
